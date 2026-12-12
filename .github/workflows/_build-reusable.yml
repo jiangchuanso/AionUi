@@ -633,8 +633,19 @@ jobs:
 
           echo "$contents" | grep -E 'usr/share/applications/.*\.desktop' \
             || { echo "::error::deb 里没有 .desktop 启动器"; exit 1; }
-          echo "$contents" | grep -E 'usr/share/icons/hicolor/[0-9]+x[0-9]+/apps/.*\.png' \
-            || { echo "::error::deb 里没有 hicolor 图标"; exit 1; }
+          # 麒麟 V10 的面板/开始菜单/任务栏分别按不同尺寸取图标，整套必须齐全。
+          # 只装单张图会让小尺寸场景靠拉伸，任务栏里发虚。
+          required_sizes=(16 24 32 48 64 128 256 512)
+          missing_sizes=()
+          for size in "${required_sizes[@]}"; do
+            echo "$contents" | grep -Eq "usr/share/icons/hicolor/${size}x${size}/apps/.*\\.png" \
+              || missing_sizes+=("$size")
+          done
+          if [ "${#missing_sizes[@]}" -gt 0 ]; then
+            echo "::error::deb 缺少 hicolor 图标尺寸: ${missing_sizes[*]}x${missing_sizes[*]}（麒麟桌面需要整套）"
+            exit 1
+          fi
+          echo "hicolor 图标尺寸齐全: ${required_sizes[*]}"
 
           # hicolor 主题的 index.theme 只声明到 512x512；更大的目录不会被 GTK/UKUI 索引，
           # 菜单里会显示空白图标。

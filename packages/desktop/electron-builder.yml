@@ -166,11 +166,13 @@ afterSign: scripts/afterSign.js
 linux:
   target:
     - deb
-  # 512x512（而不是 1024x1024）：fpm 按图片真实尺寸把图标放进
-  # /usr/share/icons/hicolor/<size>/apps/，而 hicolor 主题的 index.theme 只声明
-  # 到 512x512。1024 目录不在主题索引里，UKUI / GTK 会直接忽略它，菜单里就
-  # 变成空白图标。512 是 freedesktop 图标主题规范里的最大标准尺寸。
-  icon: resources/app-512.png
+  # 指向分尺寸图标目录：electron-builder 把目录里每个 NxN.png 按真实尺寸
+  # 映射成 /usr/share/icons/hicolor/<N>x<N>/apps/<executableName>.png。
+  # 麒麟 V10（Ubuntu 20.04 / UKUI）在面板小图标、开始菜单、任务栏分别取
+  # 不同尺寸，必须提供整套；单张图只会被装进一个目录，其它场景靠拉伸，
+  # 小尺寸下会模糊。尺寸上限 512：hicolor 的 index.theme 只索引到 512，
+  # 更大的目录（如 1024）会被 UKUI / GTK 直接忽略。
+  icon: resources/icons
   artifactName: ${productName}-${version}-${os}-${arch}.${ext}
   category: Utility
   maintainer: aionui
